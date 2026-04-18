@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Edit Karyawan</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --bg: #0d1117; --card: #161b22; --border: #21262d; --accent: #00d4aa; --accent2: #0099ff; --text: #e6edf3; --muted: #7d8590; }
+    body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+    header { background: linear-gradient(135deg, #0d1117 0%, #161b22 100%); border-bottom: 1px solid var(--border); padding: 20px 40px; display: flex; align-items: center; justify-content: space-between; }
+    .logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.4rem; background: linear-gradient(90deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    main { max-width: 600px; margin: 0 auto; padding: 50px 20px; }
+    .back-link { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); text-decoration: none; font-size: 0.88rem; margin-bottom: 28px; transition: color 0.2s; }
+    .back-link:hover { color: var(--accent); }
+    .form-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 36px; animation: fadeUp 0.4s ease; }
+    @keyframes fadeUp { from { opacity:0; transform: translateY(20px); } to { opacity:1; transform: translateY(0); } }
+    .form-title { font-family: 'Syne', sans-serif; font-size: 1.5rem; font-weight: 700; margin-bottom: 6px; }
+    .form-title span { background: linear-gradient(90deg, #0099ff, #00d4aa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .form-sub { color: var(--muted); font-size: 0.88rem; margin-bottom: 32px; }
+    .form-group { margin-bottom: 20px; }
+    label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 8px; font-family: 'Syne', sans-serif; }
+    input { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 13px 16px; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 0.95rem; transition: all 0.2s; outline: none; }
+    input:focus { border-color: var(--accent2); box-shadow: 0 0 0 3px rgba(0,153,255,0.1); }
+    .input-gaji-wrapper { position: relative; }
+    .input-gaji-wrapper span { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 0.95rem; }
+    .input-gaji-wrapper input { padding-left: 36px; }
+    .hint { font-size: 0.78rem; color: var(--muted); margin-top: 6px; }
+    .btn-row { display: flex; gap: 12px; margin-top: 28px; }
+    .btn-submit { flex: 1; background: linear-gradient(135deg, #0099ff, #00d4aa); color: #0d1117; border: none; border-radius: 8px; padding: 14px; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.95rem; cursor: pointer; transition: all 0.2s; }
+    .btn-submit:hover { opacity: 0.85; transform: translateY(-1px); box-shadow: 0 8px 20px rgba(0,153,255,0.3); }
+    .btn-cancel { padding: 14px 24px; background: transparent; border: 1px solid var(--border); border-radius: 8px; color: var(--muted); font-family: 'Syne', sans-serif; font-weight: 600; font-size: 0.95rem; text-decoration: none; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+    .btn-cancel:hover { border-color: var(--muted); color: var(--text); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">⚡ Karyawan</div>
+    <div style="color: var(--muted); font-size: 0.85rem;"></div>
+  </header>
+
+  <main>
+    <a href="/" class="back-link">← Kembali ke Daftar</a>
+
+    <div class="form-card">
+      <div class="form-title">Edit <span>Karyawan</span></div>
+      <div class="form-sub">Ubah data karyawan yang dipilih</div>
+
+      <form method="POST" action="/edit/{{ karyawan[0] }}" onsubmit="konversiGaji()">
+        <div class="form-group">
+          <label>Nama Lengkap</label>
+          <input type="text" name="nama" value="{{ karyawan[1] }}" required/>
+        </div>
+        <div class="form-group">
+          <label>Jabatan</label>
+          <input type="text" name="jabatan" value="{{ karyawan[2] }}" required/>
+        </div>
+        <div class="form-group">
+          <label>Gaji</label>
+          <div class="input-gaji-wrapper">
+            <span>Rp</span>
+            <!-- Tampilkan nilai gaji dengan format titik -->
+            <input type="text" id="gaji_tampil" value="{{ '{:,.0f}'.format(karyawan[3]|float).replace(',', '.') }}" required/>
+          </div>
+          <!-- Input hidden untuk menyimpan nilai angka murni -->
+          <input type="hidden" name="gaji" id="gaji_asli" value="{{ karyawan[3] }}"/>
+          <div class="hint">* Titik akan otomatis muncul saat mengetik</div>
+        </div>
+        <div class="form-group">
+          <label>No. Telepon</label>
+          <input type="text" name="no_telp" value="{{ karyawan[4] }}" required/>
+        </div>
+
+        <div class="btn-row">
+          <a href="/" class="btn-cancel">Batal</a>
+          <button type="submit" class="btn-submit">Update Karyawan</button>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <script>
+    // Format angka dengan titik otomatis saat mengetik
+    const gajiTampil = document.getElementById('gaji_tampil');
+    const gajiAsli   = document.getElementById('gaji_asli');
+
+    gajiTampil.addEventListener('input', function () {
+      // Hapus semua titik dulu
+      let angka = this.value.replace(/\./g, '').replace(/[^0-9]/g, '');
+      // Tambahkan titik setiap 3 digit
+      this.value = angka.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      // Simpan nilai angka murni ke input hidden
+      gajiAsli.value = angka;
+    });
+
+    // Sebelum form submit, pastikan nilai angka murni tersimpan
+    function konversiGaji() {
+      let angka = gajiTampil.value.replace(/\./g, '');
+      gajiAsli.value = angka;
+    }
+  </script>
+</body>
+</html>

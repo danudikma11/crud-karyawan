@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Data Karyawan</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0d1117; --card: #161b22; --border: #21262d;
+      --accent: #00d4aa; --accent2: #0099ff; --text: #e6edf3;
+      --muted: #7d8590; --danger: #f85149; --success: #3fb950;
+    }
+    body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+    header { background: linear-gradient(135deg, #0d1117 0%, #161b22 100%); border-bottom: 1px solid var(--border); padding: 20px 40px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+    .logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.4rem; background: linear-gradient(90deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .header-sub { font-size: 0.8rem; color: var(--muted); font-weight: 300; }
+    main { max-width: 1100px; margin: 0 auto; padding: 40px 20px; }
+    .alert { padding: 12px 20px; border-radius: 8px; margin-bottom: 24px; font-size: 0.9rem; font-weight: 500; animation: slideIn 0.3s ease; }
+    .alert-success { background: rgba(63,185,80,0.15); border: 1px solid rgba(63,185,80,0.4); color: var(--success); }
+    .alert-danger  { background: rgba(248,81,73,0.15);  border: 1px solid rgba(248,81,73,0.4);  color: var(--danger); }
+    @keyframes slideIn { from { opacity:0; transform: translateY(-10px); } to { opacity:1; transform: translateY(0); } }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; }
+    .page-title { font-family: 'Syne', sans-serif; font-size: 1.8rem; font-weight: 700; }
+    .page-title span { background: linear-gradient(90deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .btn-tambah { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #0d1117; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.9rem; padding: 12px 24px; border-radius: 8px; text-decoration: none; transition: all 0.2s; }
+    .btn-tambah:hover { opacity: 0.85; transform: translateY(-1px); box-shadow: 0 8px 20px rgba(0,212,170,0.3); }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 32px; }
+    .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; text-align: center; }
+    .stat-num { font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800; background: linear-gradient(90deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .stat-label { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
+    .table-wrapper { background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+    table { width: 100%; border-collapse: collapse; }
+    thead { background: linear-gradient(135deg, rgba(0,212,170,0.1), rgba(0,153,255,0.1)); border-bottom: 1px solid var(--border); }
+    th { font-family: 'Syne', sans-serif; font-size: 0.75rem; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 1px; padding: 16px 20px; text-align: left; }
+    td { padding: 16px 20px; font-size: 0.9rem; color: var(--text); border-bottom: 1px solid var(--border); }
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: rgba(255,255,255,0.02); }
+    .badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 0.78rem; font-weight: 500; background: rgba(0,212,170,0.15); color: var(--accent); border: 1px solid rgba(0,212,170,0.3); }
+    .gaji-text { font-family: 'Syne', sans-serif; font-weight: 600; color: var(--success); }
+    .actions { display: flex; gap: 8px; }
+    .btn-edit, .btn-hapus { padding: 7px 16px; border-radius: 6px; font-size: 0.82rem; font-weight: 600; text-decoration: none; transition: all 0.2s; font-family: 'Syne', sans-serif; }
+    .btn-edit { background: rgba(0,153,255,0.15); color: var(--accent2); border: 1px solid rgba(0,153,255,0.3); }
+    .btn-edit:hover { background: rgba(0,153,255,0.25); transform: translateY(-1px); }
+    .btn-hapus { background: rgba(248,81,73,0.1); color: var(--danger); border: 1px solid rgba(248,81,73,0.3); }
+    .btn-hapus:hover { background: rgba(248,81,73,0.2); transform: translateY(-1px); }
+    .no-data td { text-align: center; padding: 60px; color: var(--muted); }
+    footer { text-align: center; padding: 24px; color: var(--muted); font-size: 0.8rem; border-top: 1px solid var(--border); margin-top: 40px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div>
+      <div class="logo">⚡ Karyawan</div>
+      <div class="header-sub">Sistem Manajemen Data Karyawan</div>
+    </div>
+    <!-- Tanggal otomatis update setiap hari -->
+    <div style="color: var(--muted); font-size: 0.85rem;" id="tanggal"></div>
+  </header>
+
+  <main>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <div class="top-bar">
+      <div class="page-title">Data <span>Karyawan</span></div>
+      <a href="/tambah" class="btn-tambah">+ Tambah Karyawan</a>
+    </div>
+
+    <div class="stats">
+      <div class="stat-card">
+        <div class="stat-num">{{ karyawan|length }}</div>
+        <div class="stat-label">Total Karyawan</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">
+          {% set jabatan_unik = karyawan | map(attribute=2) | unique | list %}
+          {{ jabatan_unik | length }}
+        </div>
+        <div class="stat-label">Jabatan</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">
+          {% if karyawan %}
+            Rp{{ '{:,.0f}'.format(karyawan | map(attribute=3) | map('float') | sum / karyawan|length).replace(',', '.') }}
+          {% else %}
+            Rp0
+          {% endif %}
+        </div>
+        <div class="stat-label">Rata-rata Gaji</div>
+      </div>
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>No</th>
+            <th>Nama</th>
+            <th>Jabatan</th>
+            <th>Gaji</th>
+            <th>No. Telp</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if karyawan %}
+            {% for k in karyawan %}
+            <tr>
+              <td style="color: var(--muted);">{{ loop.index }}</td>
+              <td><strong>{{ k[1] }}</strong></td>
+              <td><span class="badge">{{ k[2] }}</span></td>
+              <td><span class="gaji-text">Rp{{ '{:,.0f}'.format(k[3]|float).replace(',', '.') }}</span></td>
+              <td>{{ k[4] }}</td>
+              <td>
+                <div class="actions">
+                  <a href="/edit/{{ k[0] }}" class="btn-edit">✏️ Edit</a>
+                  <a href="/hapus/{{ k[0] }}" class="btn-hapus"
+                     onclick="return confirm('Yakin hapus karyawan {{ k[1] }}?')">🗑️ Hapus</a>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          {% else %}
+            <tr class="no-data">
+              <td colspan="6">
+                <div>📭</div>
+                <p>Belum ada data karyawan. Klik <strong>+ Tambah Karyawan</strong> untuk mulai.</p>
+              </td>
+            </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <footer>
+    &copy; <span id="tahun"></span> By DanuParadikma
+    <br>
+    <span id="tgl-footer"></span>
+  </footer>
+
+  <script>
+    // Tanggal otomatis update setiap buka halaman
+    const sekarang = new Date();
+    const opsiPanjang  = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+    const opsiPendek   = { year: 'numeric', month: 'long', day: 'numeric' };
+
+    // Header kanan atas
+    document.getElementById('tanggal').textContent = sekarang.toLocaleDateString('id-ID', opsiPanjang);
+
+    // Footer tahun
+    document.getElementById('tahun').textContent = sekarang.getFullYear();
+
+    // Footer tanggal
+    document.getElementById('tgl-footer').textContent = sekarang.toLocaleDateString('id-ID', opsiPendek);
+  </script>
+
+</body>
+</html>
